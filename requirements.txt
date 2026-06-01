@@ -1,0 +1,7 @@
+# Python libraries our AI resume needs.
+# Install them with:  pip install -r requirements.txt
+
+fastapi          # the web framework for our backend (defines the /chat endpoint)
+uvicorn[standard] # the server that actually runs the FastAPI app
+ollama           # client for your LOCAL model (used in development)
+groq             # client for the hosted model (used in production / when deployed)

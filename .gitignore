@@ -1,0 +1,13 @@
+# Python virtual environment (huge; never commit it)
+venv/
+__pycache__/
+*.pyc
+
+# Local logs and secrets
+server.log
+*.log
+.env
+
+# OS / editor cruft
+.DS_Store
+.vscode/
