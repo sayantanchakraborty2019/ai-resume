@@ -5,3 +5,4 @@ fastapi          # the web framework for our backend (defines the /chat endpoint
 uvicorn[standard] # the server that actually runs the FastAPI app
 ollama           # client for your LOCAL model (used in development)
 groq             # client for the hosted model (used in production / when deployed)
+python-dotenv    # loads secrets from a local keys.env file during development

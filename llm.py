@@ -43,9 +43,13 @@ def _ollama_stream(messages):
 
 
 def _groq_stream(messages):
-    """Stream from Groq's hosted API (used in production). Needs GROQ_API_KEY env var."""
+    """Stream from Groq's hosted API (used in production).
+
+    Reads the key from the `ai_resume` env var (set in keys.env locally, and in
+    the Render dashboard in production) and passes it explicitly to the client.
+    """
     from groq import Groq
-    client = Groq()  # automatically reads the GROQ_API_KEY environment variable
+    client = Groq(api_key=os.getenv("ai_resume"))
     stream = client.chat.completions.create(
         model=GROQ_MODEL,
         messages=messages,

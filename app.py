@@ -13,6 +13,13 @@ Run it with:   uvicorn app:app --reload
 Then open:     http://localhost:8000
 """
 
+# Load local secrets from keys.env (if present) BEFORE importing anything that
+# reads env vars. In the cloud there's no keys.env -- Render injects the vars
+# directly -- so this line simply does nothing there. (Industry standard: keep
+# secrets in env vars / a gitignored .env, never in code.)
+from dotenv import load_dotenv
+load_dotenv("keys.env")
+
 from fastapi import FastAPI
 from fastapi.responses import StreamingResponse, FileResponse
 from fastapi.staticfiles import StaticFiles

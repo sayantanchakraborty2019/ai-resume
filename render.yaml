@@ -14,5 +14,5 @@ services:
         value: llama-3.3-70b-versatile
       - key: PYTHON_VERSION
         value: "3.10.12"
-      - key: GROQ_API_KEY       # secret — you'll paste this in the Render dashboard
+      - key: ai_resume          # secret (your Groq key) — paste this in the Render dashboard
         sync: false

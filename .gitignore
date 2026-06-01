@@ -3,10 +3,12 @@ venv/
 __pycache__/
 *.pyc
 
-# Local logs and secrets
+# Local logs and secrets — NEVER commit these
 server.log
 *.log
 .env
+*.env        # covers keys.env, prod.env, etc.
+keys.env
 
 # OS / editor cruft
 .DS_Store
