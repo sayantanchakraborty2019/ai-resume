@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!--
-  index.html — the recruiter-facing page.
-  Sections: HTML structure  +  <style> (look & feel)  +  <script> (logic).
-  Hero content is loaded from /profile so it always matches resume_data.py.
+  index.html — the recruiter-facing page (animated edition).
+  Structure (HTML) + look (CSS in <style>) + logic (JS in <script>).
+  Hero content loads from /profile so it always matches resume_data.py.
 -->
 <html lang="en">
 <head>
@@ -11,187 +11,181 @@
   <title>Sayantan Chakraborty — Interactive AI Resume</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-1:#0b1020; --bg-2:#131a35;
-      --panel: rgba(255,255,255,0.05);
-      --panel-solid:#161d33;
-      --border: rgba(255,255,255,0.10);
-      --text:#eef2ff; --muted:#9aa6c7;
-      --accent:#7c8cff; --accent-2:#a855f7; --accent-3:#22d3ee;
-      --user:#6366f1; --good:#34d399;
+      --bg:#06060f;
+      --violet:#8b5cf6; --indigo:#6366f1; --cyan:#22d3ee; --pink:#f472b6;
+      --text:#e9ecff; --muted:#8b95b8;
+      --glass: rgba(255,255,255,0.045);
+      --border: rgba(255,255,255,0.09);
+      --good:#34d399;
     }
     * { box-sizing: border-box; }
-    html, body { height: 100%; }
+    html { scroll-behavior: smooth; }
     body {
-      margin: 0; color: var(--text);
-      font-family: "Plus Jakarta Sans", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(1200px 800px at 10% -10%, #1b2550 0%, transparent 55%),
-                  radial-gradient(1000px 700px at 110% 10%, #3a1d5e 0%, transparent 50%),
-                  linear-gradient(160deg, var(--bg-1), var(--bg-2));
-      min-height: 100%;
+      margin: 0; min-height: 100vh; color: var(--text); overflow-x: hidden;
+      font-family: "Inter", system-ui, sans-serif; background: var(--bg);
     }
-    /* slow floating glow */
-    body::before {
-      content:""; position: fixed; inset: -20% -20% auto auto; width: 60vw; height: 60vw;
-      background: radial-gradient(circle, rgba(124,140,255,0.18), transparent 60%);
-      filter: blur(20px); animation: float 14s ease-in-out infinite alternate; z-index: 0;
-    }
-    @keyframes float { from { transform: translate(0,0); } to { transform: translate(-6%, 8%); } }
+    h1, h2, .stat b, .role-type { font-family: "Space Grotesk", sans-serif; }
 
-    .wrap { position: relative; z-index: 1; max-width: 860px; margin: 0 auto;
-            padding: 28px 18px 40px; }
+    /* ---------- ANIMATED AURORA BACKGROUND ---------- */
+    .aurora { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
+    .blob { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.55;
+            mix-blend-mode: screen; animation: drift 18s ease-in-out infinite alternate; }
+    .b1 { width: 46vw; height: 46vw; left: -8vw; top: -10vw;  background: var(--violet); }
+    .b2 { width: 40vw; height: 40vw; right: -6vw; top: 4vw;   background: var(--cyan);  animation-delay: -4s; }
+    .b3 { width: 38vw; height: 38vw; left: 18vw; bottom: -16vw; background: var(--pink); animation-delay: -9s; }
+    @keyframes drift { from { transform: translate(0,0) scale(1); } to { transform: translate(6vw,5vw) scale(1.18); } }
+    /* faint grid + mouse spotlight overlays */
+    .grid-overlay { position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background-image: linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 44px 44px; mask-image: radial-gradient(circle at 50% 0%, black, transparent 75%); }
+    .spotlight { position: fixed; inset: 0; z-index: 1; pointer-events: none; transition: background .15s;
+      background: radial-gradient(420px circle at var(--mx,50%) var(--my,20%), rgba(139,92,246,0.10), transparent 60%); }
 
-    /* ---------- HERO CARD ---------- */
-    .hero {
-      display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center;
-      padding: 22px; border: 1px solid var(--border); border-radius: 22px;
-      background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.03));
-      backdrop-filter: blur(14px); box-shadow: 0 20px 60px rgba(0,0,0,0.35);
-    }
-    .avatar {
-      width: 84px; height: 84px; border-radius: 22px; display: grid; place-items: center;
-      font-size: 30px; font-weight: 800; letter-spacing: 1px; color: white;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      box-shadow: 0 10px 30px rgba(124,140,255,0.45);
-    }
-    .hero h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
-    .role { margin: 3px 0 8px; color: var(--accent-3); font-weight: 600; font-size: 15px; }
-    .meta { display: flex; flex-wrap: wrap; gap: 14px; color: var(--muted); font-size: 13px; }
-    .badge {
-      display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px;
-      border-radius: 999px; background: rgba(52,211,153,0.12); color: var(--good);
-      border: 1px solid rgba(52,211,153,0.3); font-size: 12.5px; font-weight: 600;
-    }
-    .dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--good);
-                box-shadow: 0 0 0 0 rgba(52,211,153,0.7); animation: pulse 1.8s infinite; }
-    @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(52,211,153,0.6);} 70%{box-shadow:0 0 0 9px rgba(52,211,153,0);} 100%{box-shadow:0 0 0 0 rgba(52,211,153,0);} }
+    .wrap { position: relative; z-index: 2; max-width: 880px; margin: 0 auto; padding: 34px 18px 48px; }
 
-    /* stat tiles + skills */
-    .stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin: 16px 0 0; }
-    .stat { text-align: center; padding: 12px 8px; border-radius: 14px;
-            background: var(--panel); border: 1px solid var(--border); }
-    .stat b { display: block; font-size: 20px; }
-    .stat span { font-size: 11.5px; color: var(--muted); }
-    .skills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-    .pill { font-size: 12px; padding: 6px 11px; border-radius: 999px; color: #d7deff;
-            background: rgba(124,140,255,0.12); border: 1px solid rgba(124,140,255,0.28); }
+    /* ---------- HERO ---------- */
+    .hero { padding: 28px; border-radius: 26px; border: 1px solid var(--border);
+      background: var(--glass); backdrop-filter: blur(16px);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06);
+      animation: rise .7s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+    .hero-top { display: flex; gap: 20px; align-items: center; }
+    .avatar-ring { padding: 3px; border-radius: 24px; background: conic-gradient(from 0deg, var(--violet), var(--cyan), var(--pink), var(--violet));
+                   animation: spin 6s linear infinite; box-shadow: 0 0 40px rgba(139,92,246,0.5); }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .avatar { width: 88px; height: 88px; border-radius: 21px; display: grid; place-items: center;
+      font-family: "Space Grotesk"; font-size: 32px; font-weight: 700; color: white;
+      background: linear-gradient(135deg, #14132b, #0c1a2e); }
+    .name { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.1;
+      background: linear-gradient(100deg, #fff, var(--cyan), var(--violet), #fff);
+      background-size: 250% auto; -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: shimmer 6s linear infinite; }
+    @keyframes shimmer { to { background-position: 250% center; } }
+    .role-type { margin: 7px 0 10px; color: var(--cyan); font-size: 16px; font-weight: 500; min-height: 22px; }
+    .role-type .caret { color: var(--violet); animation: blink 1s step-end infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .meta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; color: var(--muted); font-size: 13.5px; }
+    .badge { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 999px;
+      background: rgba(52,211,153,0.12); color: var(--good); border: 1px solid rgba(52,211,153,0.3); font-size: 12.5px; font-weight: 600; }
+    .dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--good); animation: pulse 1.8s infinite; }
+    @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(52,211,153,.6);} 70%{box-shadow:0 0 0 10px rgba(52,211,153,0);} 100%{box-shadow:0 0 0 0 rgba(52,211,153,0);} }
 
-    /* ---------- CHAT CARD ---------- */
-    .chatcard {
-      margin-top: 18px; border: 1px solid var(--border); border-radius: 22px; overflow: hidden;
-      background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
-      backdrop-filter: blur(14px); box-shadow: 0 20px 60px rgba(0,0,0,0.35);
-    }
-    .chathead { padding: 14px 18px; border-bottom: 1px solid var(--border);
-                display: flex; align-items: center; gap: 10px; }
-    .chathead .ai { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
-                    background: linear-gradient(135deg, var(--accent-3), var(--accent)); font-size: 15px; }
-    .chathead h2 { font-size: 14.5px; margin: 0; }
-    .chathead p { font-size: 12px; margin: 1px 0 0; color: var(--muted); }
+    .stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-top: 22px; }
+    .stat { text-align: center; padding: 16px 8px; border-radius: 16px; background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border); transition: transform .2s, border-color .2s; }
+    .stat:hover { transform: translateY(-3px); border-color: rgba(139,92,246,0.5); }
+    .stat b { display: block; font-size: 24px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .stat span { font-size: 11.5px; color: var(--muted); letter-spacing: .3px; }
+    .skills { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 18px; }
+    .pill { font-size: 12.5px; padding: 7px 13px; border-radius: 999px; color: #d9deff;
+      background: rgba(139,92,246,0.10); border: 1px solid rgba(139,92,246,0.28);
+      transition: all .18s; animation: rise .5s both; }
+    .pill:hover { transform: translateY(-2px); background: rgba(139,92,246,0.22); box-shadow: 0 6px 20px rgba(139,92,246,0.35); }
 
-    #chat { padding: 18px; display: flex; flex-direction: column; gap: 14px;
-            max-height: 52vh; min-height: 200px; overflow-y: auto; }
-    .row { display: flex; gap: 10px; align-items: flex-end; max-width: 88%; }
+    /* ---------- CHAT ---------- */
+    .chatcard { margin-top: 20px; border-radius: 26px; border: 1px solid var(--border); overflow: hidden;
+      background: var(--glass); backdrop-filter: blur(16px); box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+      animation: rise .7s .12s cubic-bezier(.2,.8,.2,1) both; }
+    .chathead { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+    .chathead .ai { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-size: 17px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet)); box-shadow: 0 0 24px rgba(34,211,238,0.5); }
+    .chathead h2 { font-size: 15px; margin: 0; } .chathead p { font-size: 12px; margin: 2px 0 0; color: var(--muted); }
+
+    #chat { padding: 20px; display: flex; flex-direction: column; gap: 16px; max-height: 50vh; min-height: 210px; overflow-y: auto; }
+    #chat::-webkit-scrollbar { width: 8px; } #chat::-webkit-scrollbar-thumb { background: rgba(139,92,246,0.4); border-radius: 8px; }
+    .row { display: flex; gap: 11px; align-items: flex-end; max-width: 88%; animation: pop .35s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
     .row.user { align-self: flex-end; flex-direction: row-reverse; }
-    .av { width: 30px; height: 30px; border-radius: 50%; flex: 0 0 auto; display: grid;
-          place-items: center; font-size: 12px; font-weight: 700; }
-    .av.bot { background: linear-gradient(135deg, var(--accent-3), var(--accent)); color: #06121a; }
-    .av.me  { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: white; }
-    .bubble { padding: 11px 15px; border-radius: 16px; line-height: 1.5; font-size: 14.5px; }
-    .row.user .bubble { background: var(--user); color: white; border-bottom-right-radius: 5px; }
-    .row.bot  .bubble { background: var(--panel-solid); border: 1px solid var(--border);
-                        border-bottom-left-radius: 5px; }
+    .av { width: 32px; height: 32px; border-radius: 50%; flex: 0 0 auto; display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+    .av.bot { background: linear-gradient(135deg, var(--cyan), var(--violet)); color: #05121a; }
+    .av.me  { background: linear-gradient(135deg, var(--violet), var(--pink)); color: white; }
+    .bubble { padding: 12px 16px; border-radius: 17px; line-height: 1.55; font-size: 14.5px; }
+    .row.user .bubble { background: linear-gradient(135deg, var(--indigo), var(--violet)); color: white; border-bottom-right-radius: 5px; }
+    .row.bot .bubble { background: rgba(255,255,255,0.055); border: 1px solid var(--border); border-bottom-left-radius: 5px; }
     .bubble p { margin: 0 0 8px; } .bubble p:last-child { margin-bottom: 0; }
-    .bubble ul, .bubble ol { margin: 6px 0; padding-left: 20px; }
-    .bubble li { margin: 3px 0; }
-    .bubble a { color: var(--accent-3); }
-
-    /* thinking dots */
+    .bubble ul, .bubble ol { margin: 6px 0; padding-left: 20px; } .bubble li { margin: 3px 0; }
+    .bubble a { color: var(--cyan); }
     .thinking { display: flex; align-items: center; gap: 9px; color: var(--muted); }
     .dots { display: inline-flex; gap: 4px; }
-    .dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
-                 animation: bounce 1.2s infinite ease-in-out; }
+    .dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--violet); animation: bounce 1.2s infinite ease-in-out; }
     .dots span:nth-child(2){ animation-delay:.2s; } .dots span:nth-child(3){ animation-delay:.4s; }
-    @keyframes bounce { 0%,80%,100%{transform:translateY(0);opacity:.4;} 40%{transform:translateY(-5px);opacity:1;} }
+    @keyframes bounce { 0%,80%,100%{transform:translateY(0);opacity:.4;} 40%{transform:translateY(-6px);opacity:1;} }
 
-    /* suggestions + input */
-    .suggestions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 12px; }
-    .chip { background: var(--panel); border: 1px solid var(--border); color: var(--muted);
-            padding: 8px 13px; border-radius: 999px; font-size: 13px; cursor: pointer;
-            transition: all .15s; }
-    .chip:hover { border-color: var(--accent); color: var(--text); transform: translateY(-1px); }
-    form { display: flex; gap: 10px; padding: 14px 18px; border-top: 1px solid var(--border); }
-    input { flex: 1; padding: 13px 15px; border-radius: 14px; border: 1px solid var(--border);
-            background: rgba(0,0,0,0.25); color: var(--text); font-size: 14.5px; outline: none;
-            font-family: inherit; }
-    input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,140,255,0.15); }
-    button { padding: 0 18px; border: none; border-radius: 14px; cursor: pointer; color: white;
-             font-weight: 700; font-size: 14px; font-family: inherit;
-             background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
-    button:disabled { opacity: .5; cursor: not-allowed; }
+    .suggestions { display: flex; flex-wrap: wrap; gap: 9px; padding: 0 20px 14px; }
+    .chip { background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--muted);
+      padding: 9px 14px; border-radius: 999px; font-size: 13px; cursor: pointer; transition: all .16s; }
+    .chip:hover { border-color: var(--violet); color: var(--text); transform: translateY(-2px); box-shadow: 0 6px 18px rgba(139,92,246,0.3); }
+    form { display: flex; gap: 11px; padding: 16px 20px; border-top: 1px solid var(--border); }
+    input { flex: 1; padding: 14px 16px; border-radius: 15px; border: 1px solid var(--border);
+      background: rgba(0,0,0,0.3); color: var(--text); font-size: 14.5px; outline: none; font-family: inherit; transition: all .18s; }
+    input:focus { border-color: var(--violet); box-shadow: 0 0 0 4px rgba(139,92,246,0.16); }
+    button.send { padding: 0 20px; border: none; border-radius: 15px; cursor: pointer; color: white; font-weight: 600; font-size: 14px;
+      font-family: "Space Grotesk"; background: linear-gradient(135deg, var(--violet), var(--cyan)); transition: transform .15s, box-shadow .15s; }
+    button.send:hover { transform: translateY(-1px); box-shadow: 0 8px 26px rgba(139,92,246,0.5); }
+    button.send:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
 
-    .foot { text-align: center; color: var(--muted); font-size: 12px; margin-top: 18px; }
-    .foot a { color: var(--accent-3); text-decoration: none; }
-
+    .foot { text-align: center; color: var(--muted); font-size: 12px; margin-top: 22px; }
+    .foot a { color: var(--cyan); text-decoration: none; }
     @media (max-width: 560px) {
-      .hero { grid-template-columns: 1fr; text-align: center; justify-items: center; }
-      .meta { justify-content: center; }
+      .hero-top { flex-direction: column; text-align: center; } .meta { justify-content: center; }
+      .name { font-size: 26px; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <!-- animated background layers -->
+  <div class="aurora"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+  <div class="grid-overlay"></div>
+  <div class="spotlight" id="spotlight"></div>
 
-    <!-- HERO (populated from /profile) -->
+  <div class="wrap">
+    <!-- HERO -->
     <section class="hero">
-      <div class="avatar" id="avatar">SC</div>
-      <div>
-        <h1 id="name">Loading…</h1>
-        <div class="role" id="role"></div>
-        <div class="meta">
-          <span id="loc"></span>
-          <span class="badge"><span class="dot-live"></span><span id="status">Open to opportunities</span></span>
+      <div class="hero-top">
+        <div class="avatar-ring"><div class="avatar" id="avatar">SC</div></div>
+        <div>
+          <h1 class="name" id="name">Loading…</h1>
+          <div class="role-type"><span id="typed"></span><span class="caret">▋</span></div>
+          <div class="meta">
+            <span id="loc"></span>
+            <span class="badge"><span class="dot-live"></span><span id="status">Open to opportunities</span></span>
+          </div>
         </div>
       </div>
-      <div style="grid-column: 1 / -1;">
-        <div class="stats">
-          <div class="stat"><b id="stat-exp">—</b><span>Experience</span></div>
-          <div class="stat"><b id="stat-proj">—</b><span>Projects</span></div>
-          <div class="stat"><b id="stat-skill">—</b><span>Core Skills</span></div>
-        </div>
-        <div class="skills" id="skills"></div>
+      <div class="stats">
+        <div class="stat"><b id="stat-exp">—</b><span>EXPERIENCE</span></div>
+        <div class="stat"><b id="stat-proj">0</b><span>PROJECTS</span></div>
+        <div class="stat"><b id="stat-skill">0</b><span>CORE SKILLS</span></div>
       </div>
+      <div class="skills" id="skills"></div>
     </section>
 
     <!-- CHAT -->
     <section class="chatcard">
       <div class="chathead">
         <div class="ai">🤖</div>
-        <div>
-          <h2>Ask my AI assistant anything</h2>
-          <p>Trained only on my real résumé — instant answers, 24/7.</p>
-        </div>
+        <div><h2>Ask my AI assistant anything</h2><p>Trained only on my real résumé · instant answers, 24/7</p></div>
       </div>
-
       <div id="chat"></div>
-
       <div class="suggestions" id="suggestions">
         <div class="chip">What does he do?</div>
         <div class="chip">Strongest skills?</div>
         <div class="chip">Tell me about his projects</div>
-        <div class="chip">Is he open to relocation?</div>
+        <div class="chip">Open to relocation?</div>
         <div class="chip">How do I contact him?</div>
       </div>
-
       <form id="form">
         <input id="input" autocomplete="off" placeholder="Type your question…" />
-        <button id="send" type="submit">Send</button>
+        <button class="send" id="send" type="submit">Send</button>
       </form>
     </section>
 
-    <div class="foot">⚡ Built by Sayantan with FastAPI + a local LLM (Ollama) · <a id="mail" href="#">Email me</a></div>
+    <div class="foot">⚡ Built by Sayantan with FastAPI + an LLM (Groq) · <a id="mail" href="#">Email me</a></div>
   </div>
 
   <script>
@@ -199,61 +193,81 @@
     const chat = $("chat"), form = $("form"), input = $("input"), sendBtn = $("send");
     const history = [];
 
-    // ---- Load hero content from the backend so it matches resume_data.py ----
+    // ---- mouse-following spotlight ----
+    addEventListener("mousemove", (e) => {
+      $("spotlight").style.setProperty("--mx", e.clientX + "px");
+      $("spotlight").style.setProperty("--my", e.clientY + "px");
+    });
+
+    // ---- count-up animation for a stat number (keeps any trailing suffix like "+") ----
+    function countUp(el, target, suffix = "") {
+      const dur = 900, start = performance.now();
+      function step(now) {
+        const t = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - t, 3);           // ease-out
+        el.textContent = Math.round(target * eased) + suffix;
+        if (t < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    // ---- typewriter that cycles through phrases ----
+    function typewriter(el, phrases) {
+      let p = 0, c = 0, deleting = false;
+      function tick() {
+        const word = phrases[p];
+        el.textContent = word.slice(0, c);
+        if (!deleting && c < word.length) { c++; setTimeout(tick, 70); }
+        else if (!deleting && c === word.length) { deleting = true; setTimeout(tick, 1600); }
+        else if (deleting && c > 0) { c--; setTimeout(tick, 35); }
+        else { deleting = false; p = (p + 1) % phrases.length; setTimeout(tick, 350); }
+      }
+      tick();
+    }
+
+    // ---- load hero from /profile (single source of truth) ----
     (async () => {
       try {
         const p = await (await fetch("/profile")).json();
-        const initials = p.name.split(" ").map(w => w[0]).slice(0,2).join("").toUpperCase();
-        $("avatar").textContent = initials;
+        $("avatar").textContent = p.name.split(" ").map(w => w[0]).slice(0,2).join("").toUpperCase();
         $("name").textContent = p.name;
-        $("role").textContent = p.title;
         $("loc").textContent = "📍 " + p.location;
         if (p.status) $("status").textContent = p.status;
-        // Compact form for the stat tile: "2 years 6 months" -> "2y 6m"
-        $("stat-exp").textContent = p.experience
-          .replace(/\s*years?/gi, "y").replace(/\s*months?/gi, "m");
-        $("stat-proj").textContent = p.num_projects + "+";
-        $("stat-skill").textContent = p.skills.length + "+";
-        $("skills").innerHTML = p.skills.map(s => `<span class="pill">${s}</span>`).join("");
+        $("stat-exp").textContent = p.experience.replace(/\s*years?/gi, "y").replace(/\s*months?/gi, "m");
+        countUp($("stat-proj"), p.num_projects, "+");
+        countUp($("stat-skill"), p.skills.length, "+");
+        $("skills").innerHTML = p.skills.map((s,i) => `<span class="pill" style="animation-delay:${i*60}ms">${s}</span>`).join("");
         $("mail").href = "mailto:" + p.email;
         document.title = p.name + " — Interactive AI Resume";
-      } catch (e) { $("name").textContent = "Sayantan Chakraborty"; }
+        typewriter($("typed"), [p.title, "Aspiring AI Engineer 🤖", "Ask me anything ✨"]);
+      } catch (e) { $("name").textContent = "Sayantan Chakraborty"; typewriter($("typed"), ["Senior Data Analyst"]); }
     })();
 
-    // ---- Tiny, safe markdown -> HTML (bold, bullets, numbers, links, paragraphs) ----
+    // ---- tiny safe markdown -> HTML ----
     function renderMarkdown(text) {
       const esc = (s) => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
       const inline = (s) => esc(s)
         .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
         .replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank">$1</a>')
         .replace(/([\w.+-]+@[\w-]+\.[\w.-]+)/g, '<a href="mailto:$1">$1</a>');
-      const lines = text.split("\n");
-      let html = "", list = null;
-      const closeList = () => { if (list) { html += `</${list}>`; list = null; } };
+      const lines = text.split("\n"); let html = "", list = null;
+      const close = () => { if (list) { html += `</${list}>`; list = null; } };
       for (const raw of lines) {
-        const line = raw.trim();
-        if (!line) { closeList(); continue; }
-        const bullet = line.match(/^[-*]\s+(.*)/);
-        const number = line.match(/^\d+[.)]\s+(.*)/);
-        if (bullet) { if (list !== "ul") { closeList(); html += "<ul>"; list = "ul"; } html += `<li>${inline(bullet[1])}</li>`; }
-        else if (number) { if (list !== "ol") { closeList(); html += "<ol>"; list = "ol"; } html += `<li>${inline(number[1])}</li>`; }
-        else { closeList(); html += `<p>${inline(line)}</p>`; }
+        const line = raw.trim(); if (!line) { close(); continue; }
+        const b = line.match(/^[-*]\s+(.*)/), n = line.match(/^\d+[.)]\s+(.*)/);
+        if (b) { if (list !== "ul") { close(); html += "<ul>"; list = "ul"; } html += `<li>${inline(b[1])}</li>`; }
+        else if (n) { if (list !== "ol") { close(); html += "<ol>"; list = "ol"; } html += `<li>${inline(n[1])}</li>`; }
+        else { close(); html += `<p>${inline(line)}</p>`; }
       }
-      closeList();
-      return html;
+      close(); return html;
     }
 
     function addRow(who) {
-      const row = document.createElement("div");
-      row.className = "row " + who;
-      const av = document.createElement("div");
-      av.className = "av " + (who === "user" ? "me" : "bot");
+      const row = document.createElement("div"); row.className = "row " + who;
+      const av = document.createElement("div"); av.className = "av " + (who === "user" ? "me" : "bot");
       av.textContent = who === "user" ? "You" : "AI";
-      const bubble = document.createElement("div");
-      bubble.className = "bubble";
-      row.appendChild(av); row.appendChild(bubble);
-      chat.appendChild(row);
-      chat.scrollTop = chat.scrollHeight;
+      const bubble = document.createElement("div"); bubble.className = "bubble";
+      row.append(av, bubble); chat.appendChild(row); chat.scrollTop = chat.scrollHeight;
       return bubble;
     }
 
@@ -264,8 +278,7 @@
       input.value = ""; sendBtn.disabled = true;
 
       const bot = addRow("bot");
-      bot.innerHTML = '<div class="thinking"><span>Thinking</span>' +
-        '<span class="dots"><span></span><span></span><span></span></span></div>';
+      bot.innerHTML = '<div class="thinking"><span>Thinking</span><span class="dots"><span></span><span></span><span></span></span></div>';
       chat.scrollTop = chat.scrollHeight;
 
       let answer = "", first = true;
@@ -274,27 +287,20 @@
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ message: question, history }),
         });
-        const reader = resp.body.getReader();
-        const decoder = new TextDecoder();
+        const reader = resp.body.getReader(); const decoder = new TextDecoder();
         while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
+          const { done, value } = await reader.read(); if (done) break;
           if (first) { bot.innerHTML = ""; first = false; }
           answer += decoder.decode(value, { stream: true });
-          bot.innerHTML = renderMarkdown(answer);
-          chat.scrollTop = chat.scrollHeight;
+          bot.innerHTML = renderMarkdown(answer); chat.scrollTop = chat.scrollHeight;
         }
-      } catch (e) {
-        bot.textContent = "⚠️ Sorry, something went wrong. Is the server running?";
-      }
+      } catch (e) { bot.textContent = "⚠️ Sorry, something went wrong. Is the server running?"; }
       history.push({ role: "assistant", content: answer });
       sendBtn.disabled = false; input.focus();
     }
 
-    form.addEventListener("submit", (e) => { e.preventDefault();
-      const q = input.value.trim(); if (q) ask(q); });
-    document.querySelectorAll(".chip").forEach((c) =>
-      c.addEventListener("click", () => ask(c.textContent)));
+    form.addEventListener("submit", (e) => { e.preventDefault(); const q = input.value.trim(); if (q) ask(q); });
+    document.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => ask(c.textContent)));
   </script>
 </body>
 </html>
